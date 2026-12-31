@@ -80,8 +80,9 @@ def list_traders(
 
 
 def wallet_trades(
-    session: Session, chain_id: int, address: str, *, limit: int, offset: int
+    session: Session, chain_id: int, address: str, *, limit: int | None, offset: int
 ) -> tuple[int, list[TradeRow]]:
+    """A wallet's swaps, newest first. ``limit=None`` returns all of them."""
     conditions = [DexTrade.chain_id == chain_id, DexTrade.trader == address]
     total = session.scalar(select(func.count()).select_from(DexTrade).where(*conditions)) or 0
     token_in, token_out = aliased(Token), aliased(Token)
